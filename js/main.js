@@ -1,0 +1,137 @@
+const Cart = {
+  KEY: "playbase_cart",
+
+  items() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.KEY));
+      return Array.isArray(saved) ? saved : [];
+    } catch (e) {
+      return [];
+    }
+  },
+
+  save(items) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(items));
+    } catch (e) {}
+    updateCartBadge();
+  },
+
+  add(id, qty = 1) {
+    const items = this.items();
+    const line = items.find(i => i.id === id);
+    if (line) {
+      line.qty = Math.min(line.qty + qty, 10);
+    } else {
+      items.push({ id, qty });
+    }
+    this.save(items);
+  },
+
+  setQty(id, qty) {
+    let items = this.items();
+    if (qty <= 0) {
+      items = items.filter(i => i.id !== id);
+    } else {
+      const line = items.find(i => i.id === id);
+      if (line) line.qty = Math.min(qty, 10);
+    }
+    this.save(items);
+  },
+
+  remove(id) {
+    this.save(this.items().filter(i => i.id !== id));
+  },
+
+  clear() {
+    this.save([]);
+  },
+
+  count() {
+    return this.items().reduce((sum, i) => sum + i.qty, 0);
+  }
+};
+
+function formatPrice(amount) {
+  return "$" + amount.toFixed(2);
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showToast(message) {
+  let toast = document.getElementById("toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toast";
+    toast.className = "toast";
+    toast.setAttribute("role", "status");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function updateCartBadge() {
+  document.querySelectorAll(".cart-count").forEach(badge => {
+    const count = Cart.count();
+    badge.textContent = count;
+    badge.hidden = count === 0;
+  });
+}
+
+function coverHtml(p, size = "") {
+  return `<img class="cover cover-img ${size}" src="${p.cover}" alt="${escapeHtml(p.title)} cover art" loading="lazy">`;
+}
+
+function productCardHtml(p, showNote = false) {
+  const text = showNote && p.note
+    ? `<p class="note">“${escapeHtml(p.note)}”</p>`
+    : `<p class="desc">${escapeHtml(p.description)}</p>`;
+  return `
+    <article class="product">
+      <div class="product-art">
+        ${coverHtml(p)}
+        <span class="sticker">${formatPrice(p.price)}</span>
+      </div>
+      <h3>${escapeHtml(p.title)}</h3>
+      <p class="meta">${escapeHtml(p.genre)}, ${p.year}, on ${escapeHtml(p.platform)}</p>
+      ${text}
+      <button class="btn add-to-cart" data-id="${p.id}">Add to cart</button>
+    </article>`;
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest(".add-to-cart");
+  if (!button) return;
+  const product = findProduct(button.dataset.id);
+  if (!product) return;
+  Cart.add(product.id);
+  showToast(`${product.title} added to cart`);
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.querySelector(".nav-toggle");
+  const nav = document.getElementById("site-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open);
+    });
+  }
+
+  const page = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll("#site-nav a").forEach(link => {
+    if (link.getAttribute("href") === page) link.setAttribute("aria-current", "page");
+  });
+
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
+
+  updateCartBadge();
+});
