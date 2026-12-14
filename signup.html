@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Playbase is a small online game shop run by two students. Browse twelve games we picked, search the catalog, or play our memory game.">
+  <title>Sign Up | Playbase</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='Arial' font-weight='900' fill='%23d7263d'>P</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Play<span>base</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" >Menu</button>
+      <nav id="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="products.html">Catalog</a>
+        <a href="search.html">Search</a>
+        <a href="game.html">Memory Game</a>
+        <a href="login.html">Log In</a>
+        <a href="cart.html" class="cart-link">Cart<span class="cart-count" hidden>0</span></a>
+        <a href="signup.html" class="nav-cta">Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container auth-wrap">
+      <div class="auth-aside">
+        <h1>Make an account</h1>
+        <p>It's free. With an account you can:</p>
+        <ul>
+          <li>check out without retyping your details</li>
+          <li>see every game you've bought from us</li>
+        </ul>
+      </div>
+
+      <!-- Submits to php/signup.php (POST).
+           Field names: username, email, phone, zip, password, confirm_password, terms -->
+      <form id="signup-form" class="form-card" action="php/signup.php" method="post" novalidate data-validate>
+        <h2>Sign up</h2>
+        <p class="sub">Already have an account? <a href="login.html">Log in</a></p>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username">
+          <small class="hint">3 to 20 letters, numbers, or underscores.</small>
+          <small class="error"></small>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email">
+          <small class="error"></small>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="212-555-0123">
+            <small class="error"></small>
+          </div>
+          <div class="field">
+            <label for="zip">ZIP code</label>
+            <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="10003">
+            <small class="error"></small>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="new-password">
+            <button type="button" class="show-password" data-target="password" aria-pressed="false">Show</button>
+          </div>
+          <small class="hint">At least 8 characters, with a letter and a number.</small>
+          <small class="error"></small>
+        </div>
+        <div class="field">
+          <label for="confirm_password">Type it again</label>
+          <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password">
+          <small class="error"></small>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" name="terms" value="1"> I agree to the Playbase terms of use.</label>
+          <small class="error"></small>
+        </div>
+        <button class="btn btn-block" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Playbase. Made by Medhya and Nadav for our web development class.</p>
+      <p><a href="products.html">Catalog</a><a href="game.html">Memory Game</a><a href="signup.html">Sign Up</a></p>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/validation.js"></script>
+</body>
+</html>
